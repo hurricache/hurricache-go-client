@@ -797,7 +797,7 @@ type LockInfo struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Type          LockType               `protobuf:"varint,1,opt,name=type,proto3,enum=hurricache.LockType" json:"type,omitempty"` // Lock retention type
 	LockedBy      *uint32                `protobuf:"varint,2,opt,name=lockedBy,proto3,oneof" json:"lockedBy,omitempty"`            // ID of the client holding the lock
-	LockedTill    *uint64                `protobuf:"varint,3,opt,name=lockedTill,proto3,oneof" json:"lockedTill,omitempty"`        // Lock expiration Unix Timestamp (in ms)
+	LockedTill    *uint64                `protobuf:"varint,3,opt,name=lockedTill,proto3,oneof" json:"lockedTill,omitempty"`        // Lock expiration Unix Timestamp (in seconds)
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2877,24 +2877,30 @@ func (*AtomicCas_ElementKey) isAtomicCas_Keys() {}
 func (*AtomicCas_OrderedElementKey) isAtomicCas_Keys() {}
 
 type BatchCommand struct {
-	state                         protoimpl.MessageState      `protogen:"open.v1"`
-	LockRequest                   *LockRequest                `protobuf:"bytes,1,opt,name=lock_request,json=lockRequest,proto3,oneof" json:"lock_request,omitempty"`
-	UnLockRequest                 *UnLockRequest              `protobuf:"bytes,2,opt,name=un_lock_request,json=unLockRequest,proto3,oneof" json:"un_lock_request,omitempty"`
-	TtlRequest                    *TtlRequest                 `protobuf:"bytes,3,opt,name=ttl_request,json=ttlRequest,proto3,oneof" json:"ttl_request,omitempty"`
-	UpdateRequest                 *UpdateRequest              `protobuf:"bytes,4,opt,name=update_request,json=updateRequest,proto3,oneof" json:"update_request,omitempty"`
-	CreateRequest                 *CreateRequest              `protobuf:"bytes,5,opt,name=create_request,json=createRequest,proto3,oneof" json:"create_request,omitempty"`
-	GetRequest                    *GetRequest                 `protobuf:"bytes,6,opt,name=get_request,json=getRequest,proto3,oneof" json:"get_request,omitempty"`
-	CreateContainerRequest        *CreateContainerRequest     `protobuf:"bytes,7,opt,name=create_container_request,json=createContainerRequest,proto3,oneof" json:"create_container_request,omitempty"`
-	KeyPositionRequest            *KeyPositionRequest         `protobuf:"bytes,9,opt,name=key_position_request,json=keyPositionRequest,proto3,oneof" json:"key_position_request,omitempty"`
-	KeyRangeRequest               *KeyRangeRequest            `protobuf:"bytes,10,opt,name=key_range_request,json=keyRangeRequest,proto3,oneof" json:"key_range_request,omitempty"`
-	AddToListRequest              *AddToRequest               `protobuf:"bytes,11,opt,name=add_to_list_request,json=addToListRequest,proto3,oneof" json:"add_to_list_request,omitempty"`
-	AddToPosByVal                 *AddToValRequest            `protobuf:"bytes,14,opt,name=add_to_pos_by_val,json=addToPosByVal,proto3,oneof" json:"add_to_pos_by_val,omitempty"`
-	RemoveFromContainerByKeyValue *RemoveFromContainerRequest `protobuf:"bytes,15,opt,name=remove_from_container_by_key_value,json=removeFromContainerByKeyValue,proto3,oneof" json:"remove_from_container_by_key_value,omitempty"`
-	RemoveFromContainerByKey      *ContainerGetRequest        `protobuf:"bytes,16,opt,name=remove_from_container_by_key,json=removeFromContainerByKey,proto3,oneof" json:"remove_from_container_by_key,omitempty"`
-	UpdateInContainerByKey        *UpdateContainerRequest     `protobuf:"bytes,17,opt,name=update_in_container_by_key,json=updateInContainerByKey,proto3,oneof" json:"update_in_container_by_key,omitempty"`
-	CompareAndSet                 *AtomicCas                  `protobuf:"bytes,18,opt,name=compare_and_set,json=compareAndSet,proto3,oneof" json:"compare_and_set,omitempty"`
-	unknownFields                 protoimpl.UnknownFields
-	sizeCache                     protoimpl.SizeCache
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Types that are valid to be assigned to Payload:
+	//
+	//	*BatchCommand_LockRequest
+	//	*BatchCommand_UnLockRequest
+	//	*BatchCommand_TtlRequest
+	//	*BatchCommand_UpdateRequest
+	//	*BatchCommand_CreateRequest
+	//	*BatchCommand_GetRequest
+	//	*BatchCommand_CreateContainerRequest
+	//	*BatchCommand_KeyPositionRequest
+	//	*BatchCommand_KeyRangeRequest
+	//	*BatchCommand_AddToListRequest
+	//	*BatchCommand_AddToPosByVal
+	//	*BatchCommand_RemoveFromContainerByKeyValue
+	//	*BatchCommand_RemoveFromContainerByKey
+	//	*BatchCommand_UpdateInContainerByKey
+	//	*BatchCommand_CompareAndSet
+	Payload       isBatchCommand_Payload `protobuf_oneof:"payload"`
+	Version       uint64                 `protobuf:"varint,19,opt,name=version,proto3" json:"version,omitempty"`
+	Timestamp     uint64                 `protobuf:"varint,20,opt,name=timestamp,proto3" json:"timestamp,omitempty"`
+	Restore       *bool                  `protobuf:"varint,21,opt,name=restore,proto3,oneof" json:"restore,omitempty"` //specified if it is full restoration of element. Applicable for create operations only.
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *BatchCommand) Reset() {
@@ -2927,110 +2933,262 @@ func (*BatchCommand) Descriptor() ([]byte, []int) {
 	return file_cache_proto_rawDescGZIP(), []int{38}
 }
 
+func (x *BatchCommand) GetPayload() isBatchCommand_Payload {
+	if x != nil {
+		return x.Payload
+	}
+	return nil
+}
+
 func (x *BatchCommand) GetLockRequest() *LockRequest {
 	if x != nil {
-		return x.LockRequest
+		if x, ok := x.Payload.(*BatchCommand_LockRequest); ok {
+			return x.LockRequest
+		}
 	}
 	return nil
 }
 
 func (x *BatchCommand) GetUnLockRequest() *UnLockRequest {
 	if x != nil {
-		return x.UnLockRequest
+		if x, ok := x.Payload.(*BatchCommand_UnLockRequest); ok {
+			return x.UnLockRequest
+		}
 	}
 	return nil
 }
 
 func (x *BatchCommand) GetTtlRequest() *TtlRequest {
 	if x != nil {
-		return x.TtlRequest
+		if x, ok := x.Payload.(*BatchCommand_TtlRequest); ok {
+			return x.TtlRequest
+		}
 	}
 	return nil
 }
 
 func (x *BatchCommand) GetUpdateRequest() *UpdateRequest {
 	if x != nil {
-		return x.UpdateRequest
+		if x, ok := x.Payload.(*BatchCommand_UpdateRequest); ok {
+			return x.UpdateRequest
+		}
 	}
 	return nil
 }
 
 func (x *BatchCommand) GetCreateRequest() *CreateRequest {
 	if x != nil {
-		return x.CreateRequest
+		if x, ok := x.Payload.(*BatchCommand_CreateRequest); ok {
+			return x.CreateRequest
+		}
 	}
 	return nil
 }
 
 func (x *BatchCommand) GetGetRequest() *GetRequest {
 	if x != nil {
-		return x.GetRequest
+		if x, ok := x.Payload.(*BatchCommand_GetRequest); ok {
+			return x.GetRequest
+		}
 	}
 	return nil
 }
 
 func (x *BatchCommand) GetCreateContainerRequest() *CreateContainerRequest {
 	if x != nil {
-		return x.CreateContainerRequest
+		if x, ok := x.Payload.(*BatchCommand_CreateContainerRequest); ok {
+			return x.CreateContainerRequest
+		}
 	}
 	return nil
 }
 
 func (x *BatchCommand) GetKeyPositionRequest() *KeyPositionRequest {
 	if x != nil {
-		return x.KeyPositionRequest
+		if x, ok := x.Payload.(*BatchCommand_KeyPositionRequest); ok {
+			return x.KeyPositionRequest
+		}
 	}
 	return nil
 }
 
 func (x *BatchCommand) GetKeyRangeRequest() *KeyRangeRequest {
 	if x != nil {
-		return x.KeyRangeRequest
+		if x, ok := x.Payload.(*BatchCommand_KeyRangeRequest); ok {
+			return x.KeyRangeRequest
+		}
 	}
 	return nil
 }
 
 func (x *BatchCommand) GetAddToListRequest() *AddToRequest {
 	if x != nil {
-		return x.AddToListRequest
+		if x, ok := x.Payload.(*BatchCommand_AddToListRequest); ok {
+			return x.AddToListRequest
+		}
 	}
 	return nil
 }
 
 func (x *BatchCommand) GetAddToPosByVal() *AddToValRequest {
 	if x != nil {
-		return x.AddToPosByVal
+		if x, ok := x.Payload.(*BatchCommand_AddToPosByVal); ok {
+			return x.AddToPosByVal
+		}
 	}
 	return nil
 }
 
 func (x *BatchCommand) GetRemoveFromContainerByKeyValue() *RemoveFromContainerRequest {
 	if x != nil {
-		return x.RemoveFromContainerByKeyValue
+		if x, ok := x.Payload.(*BatchCommand_RemoveFromContainerByKeyValue); ok {
+			return x.RemoveFromContainerByKeyValue
+		}
 	}
 	return nil
 }
 
 func (x *BatchCommand) GetRemoveFromContainerByKey() *ContainerGetRequest {
 	if x != nil {
-		return x.RemoveFromContainerByKey
+		if x, ok := x.Payload.(*BatchCommand_RemoveFromContainerByKey); ok {
+			return x.RemoveFromContainerByKey
+		}
 	}
 	return nil
 }
 
 func (x *BatchCommand) GetUpdateInContainerByKey() *UpdateContainerRequest {
 	if x != nil {
-		return x.UpdateInContainerByKey
+		if x, ok := x.Payload.(*BatchCommand_UpdateInContainerByKey); ok {
+			return x.UpdateInContainerByKey
+		}
 	}
 	return nil
 }
 
 func (x *BatchCommand) GetCompareAndSet() *AtomicCas {
 	if x != nil {
-		return x.CompareAndSet
+		if x, ok := x.Payload.(*BatchCommand_CompareAndSet); ok {
+			return x.CompareAndSet
+		}
 	}
 	return nil
 }
+
+func (x *BatchCommand) GetVersion() uint64 {
+	if x != nil {
+		return x.Version
+	}
+	return 0
+}
+
+func (x *BatchCommand) GetTimestamp() uint64 {
+	if x != nil {
+		return x.Timestamp
+	}
+	return 0
+}
+
+func (x *BatchCommand) GetRestore() bool {
+	if x != nil && x.Restore != nil {
+		return *x.Restore
+	}
+	return false
+}
+
+type isBatchCommand_Payload interface {
+	isBatchCommand_Payload()
+}
+
+type BatchCommand_LockRequest struct {
+	LockRequest *LockRequest `protobuf:"bytes,1,opt,name=lock_request,json=lockRequest,proto3,oneof"`
+}
+
+type BatchCommand_UnLockRequest struct {
+	UnLockRequest *UnLockRequest `protobuf:"bytes,2,opt,name=un_lock_request,json=unLockRequest,proto3,oneof"`
+}
+
+type BatchCommand_TtlRequest struct {
+	TtlRequest *TtlRequest `protobuf:"bytes,3,opt,name=ttl_request,json=ttlRequest,proto3,oneof"`
+}
+
+type BatchCommand_UpdateRequest struct {
+	UpdateRequest *UpdateRequest `protobuf:"bytes,4,opt,name=update_request,json=updateRequest,proto3,oneof"`
+}
+
+type BatchCommand_CreateRequest struct {
+	CreateRequest *CreateRequest `protobuf:"bytes,5,opt,name=create_request,json=createRequest,proto3,oneof"`
+}
+
+type BatchCommand_GetRequest struct {
+	GetRequest *GetRequest `protobuf:"bytes,6,opt,name=get_request,json=getRequest,proto3,oneof"`
+}
+
+type BatchCommand_CreateContainerRequest struct {
+	CreateContainerRequest *CreateContainerRequest `protobuf:"bytes,7,opt,name=create_container_request,json=createContainerRequest,proto3,oneof"`
+}
+
+type BatchCommand_KeyPositionRequest struct {
+	KeyPositionRequest *KeyPositionRequest `protobuf:"bytes,9,opt,name=key_position_request,json=keyPositionRequest,proto3,oneof"`
+}
+
+type BatchCommand_KeyRangeRequest struct {
+	KeyRangeRequest *KeyRangeRequest `protobuf:"bytes,10,opt,name=key_range_request,json=keyRangeRequest,proto3,oneof"`
+}
+
+type BatchCommand_AddToListRequest struct {
+	AddToListRequest *AddToRequest `protobuf:"bytes,11,opt,name=add_to_list_request,json=addToListRequest,proto3,oneof"`
+}
+
+type BatchCommand_AddToPosByVal struct {
+	AddToPosByVal *AddToValRequest `protobuf:"bytes,14,opt,name=add_to_pos_by_val,json=addToPosByVal,proto3,oneof"`
+}
+
+type BatchCommand_RemoveFromContainerByKeyValue struct {
+	RemoveFromContainerByKeyValue *RemoveFromContainerRequest `protobuf:"bytes,15,opt,name=remove_from_container_by_key_value,json=removeFromContainerByKeyValue,proto3,oneof"`
+}
+
+type BatchCommand_RemoveFromContainerByKey struct {
+	RemoveFromContainerByKey *ContainerGetRequest `protobuf:"bytes,16,opt,name=remove_from_container_by_key,json=removeFromContainerByKey,proto3,oneof"`
+}
+
+type BatchCommand_UpdateInContainerByKey struct {
+	UpdateInContainerByKey *UpdateContainerRequest `protobuf:"bytes,17,opt,name=update_in_container_by_key,json=updateInContainerByKey,proto3,oneof"`
+}
+
+type BatchCommand_CompareAndSet struct {
+	CompareAndSet *AtomicCas `protobuf:"bytes,18,opt,name=compare_and_set,json=compareAndSet,proto3,oneof"`
+}
+
+func (*BatchCommand_LockRequest) isBatchCommand_Payload() {}
+
+func (*BatchCommand_UnLockRequest) isBatchCommand_Payload() {}
+
+func (*BatchCommand_TtlRequest) isBatchCommand_Payload() {}
+
+func (*BatchCommand_UpdateRequest) isBatchCommand_Payload() {}
+
+func (*BatchCommand_CreateRequest) isBatchCommand_Payload() {}
+
+func (*BatchCommand_GetRequest) isBatchCommand_Payload() {}
+
+func (*BatchCommand_CreateContainerRequest) isBatchCommand_Payload() {}
+
+func (*BatchCommand_KeyPositionRequest) isBatchCommand_Payload() {}
+
+func (*BatchCommand_KeyRangeRequest) isBatchCommand_Payload() {}
+
+func (*BatchCommand_AddToListRequest) isBatchCommand_Payload() {}
+
+func (*BatchCommand_AddToPosByVal) isBatchCommand_Payload() {}
+
+func (*BatchCommand_RemoveFromContainerByKeyValue) isBatchCommand_Payload() {}
+
+func (*BatchCommand_RemoveFromContainerByKey) isBatchCommand_Payload() {}
+
+func (*BatchCommand_UpdateInContainerByKey) isBatchCommand_Payload() {}
+
+func (*BatchCommand_CompareAndSet) isBatchCommand_Payload() {}
 
 type BatchSingleMessage struct {
 	state                  protoimpl.MessageState `protogen:"open.v1"`
@@ -3124,6 +3282,58 @@ func (*BatchMessage) Descriptor() ([]byte, []int) {
 func (x *BatchMessage) GetBatchSingleMessages() []*BatchSingleMessage {
 	if x != nil {
 		return x.BatchSingleMessages
+	}
+	return nil
+}
+
+type RepResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Status        bool                   `protobuf:"varint,1,opt,name=status,proto3" json:"status,omitempty"`
+	ErrorIndexes  []uint32               `protobuf:"varint,2,rep,packed,name=error_indexes,json=errorIndexes,proto3" json:"error_indexes,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RepResponse) Reset() {
+	*x = RepResponse{}
+	mi := &file_cache_proto_msgTypes[41]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RepResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RepResponse) ProtoMessage() {}
+
+func (x *RepResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_cache_proto_msgTypes[41]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RepResponse.ProtoReflect.Descriptor instead.
+func (*RepResponse) Descriptor() ([]byte, []int) {
+	return file_cache_proto_rawDescGZIP(), []int{41}
+}
+
+func (x *RepResponse) GetStatus() bool {
+	if x != nil {
+		return x.Status
+	}
+	return false
+}
+
+func (x *RepResponse) GetErrorIndexes() []uint32 {
+	if x != nil {
+		return x.ErrorIndexes
 	}
 	return nil
 }
@@ -3372,47 +3582,41 @@ const file_cache_proto_rawDesc = "" +
 	"\velement_key\x18\x04 \x01(\v2\x0f.hurricache.KeyH\x00R\n" +
 	"elementKey\x12H\n" +
 	"\x13ordered_element_key\x18\x05 \x01(\v2\x16.hurricache.OrderedKeyH\x00R\x11orderedElementKeyB\x06\n" +
-	"\x04keys\"\xaa\f\n" +
-	"\fBatchCommand\x12?\n" +
-	"\flock_request\x18\x01 \x01(\v2\x17.hurricache.LockRequestH\x00R\vlockRequest\x88\x01\x01\x12F\n" +
-	"\x0fun_lock_request\x18\x02 \x01(\v2\x19.hurricache.UnLockRequestH\x01R\runLockRequest\x88\x01\x01\x12<\n" +
-	"\vttl_request\x18\x03 \x01(\v2\x16.hurricache.TtlRequestH\x02R\n" +
-	"ttlRequest\x88\x01\x01\x12E\n" +
-	"\x0eupdate_request\x18\x04 \x01(\v2\x19.hurricache.UpdateRequestH\x03R\rupdateRequest\x88\x01\x01\x12E\n" +
-	"\x0ecreate_request\x18\x05 \x01(\v2\x19.hurricache.CreateRequestH\x04R\rcreateRequest\x88\x01\x01\x12<\n" +
-	"\vget_request\x18\x06 \x01(\v2\x16.hurricache.GetRequestH\x05R\n" +
-	"getRequest\x88\x01\x01\x12a\n" +
-	"\x18create_container_request\x18\a \x01(\v2\".hurricache.CreateContainerRequestH\x06R\x16createContainerRequest\x88\x01\x01\x12U\n" +
-	"\x14key_position_request\x18\t \x01(\v2\x1e.hurricache.KeyPositionRequestH\aR\x12keyPositionRequest\x88\x01\x01\x12L\n" +
+	"\x04keys\"\x8b\n" +
+	"\n" +
+	"\fBatchCommand\x12<\n" +
+	"\flock_request\x18\x01 \x01(\v2\x17.hurricache.LockRequestH\x00R\vlockRequest\x12C\n" +
+	"\x0fun_lock_request\x18\x02 \x01(\v2\x19.hurricache.UnLockRequestH\x00R\runLockRequest\x129\n" +
+	"\vttl_request\x18\x03 \x01(\v2\x16.hurricache.TtlRequestH\x00R\n" +
+	"ttlRequest\x12B\n" +
+	"\x0eupdate_request\x18\x04 \x01(\v2\x19.hurricache.UpdateRequestH\x00R\rupdateRequest\x12B\n" +
+	"\x0ecreate_request\x18\x05 \x01(\v2\x19.hurricache.CreateRequestH\x00R\rcreateRequest\x129\n" +
+	"\vget_request\x18\x06 \x01(\v2\x16.hurricache.GetRequestH\x00R\n" +
+	"getRequest\x12^\n" +
+	"\x18create_container_request\x18\a \x01(\v2\".hurricache.CreateContainerRequestH\x00R\x16createContainerRequest\x12R\n" +
+	"\x14key_position_request\x18\t \x01(\v2\x1e.hurricache.KeyPositionRequestH\x00R\x12keyPositionRequest\x12I\n" +
 	"\x11key_range_request\x18\n" +
-	" \x01(\v2\x1b.hurricache.KeyRangeRequestH\bR\x0fkeyRangeRequest\x88\x01\x01\x12L\n" +
-	"\x13add_to_list_request\x18\v \x01(\v2\x18.hurricache.AddToRequestH\tR\x10addToListRequest\x88\x01\x01\x12J\n" +
-	"\x11add_to_pos_by_val\x18\x0e \x01(\v2\x1b.hurricache.AddToValRequestH\n" +
-	"R\raddToPosByVal\x88\x01\x01\x12v\n" +
-	"\"remove_from_container_by_key_value\x18\x0f \x01(\v2&.hurricache.RemoveFromContainerRequestH\vR\x1dremoveFromContainerByKeyValue\x88\x01\x01\x12d\n" +
-	"\x1cremove_from_container_by_key\x18\x10 \x01(\v2\x1f.hurricache.ContainerGetRequestH\fR\x18removeFromContainerByKey\x88\x01\x01\x12c\n" +
-	"\x1aupdate_in_container_by_key\x18\x11 \x01(\v2\".hurricache.UpdateContainerRequestH\rR\x16updateInContainerByKey\x88\x01\x01\x12B\n" +
-	"\x0fcompare_and_set\x18\x12 \x01(\v2\x15.hurricache.AtomicCasH\x0eR\rcompareAndSet\x88\x01\x01B\x0f\n" +
-	"\r_lock_requestB\x12\n" +
-	"\x10_un_lock_requestB\x0e\n" +
-	"\f_ttl_requestB\x11\n" +
-	"\x0f_update_requestB\x11\n" +
-	"\x0f_create_requestB\x0e\n" +
-	"\f_get_requestB\x1b\n" +
-	"\x19_create_container_requestB\x17\n" +
-	"\x15_key_position_requestB\x14\n" +
-	"\x12_key_range_requestB\x16\n" +
-	"\x14_add_to_list_requestB\x14\n" +
-	"\x12_add_to_pos_by_valB%\n" +
-	"#_remove_from_container_by_key_valueB\x1f\n" +
-	"\x1d_remove_from_container_by_keyB\x1d\n" +
-	"\x1b_update_in_container_by_keyB\x12\n" +
-	"\x10_compare_and_set\"\xb1\x01\n" +
+	" \x01(\v2\x1b.hurricache.KeyRangeRequestH\x00R\x0fkeyRangeRequest\x12I\n" +
+	"\x13add_to_list_request\x18\v \x01(\v2\x18.hurricache.AddToRequestH\x00R\x10addToListRequest\x12G\n" +
+	"\x11add_to_pos_by_val\x18\x0e \x01(\v2\x1b.hurricache.AddToValRequestH\x00R\raddToPosByVal\x12s\n" +
+	"\"remove_from_container_by_key_value\x18\x0f \x01(\v2&.hurricache.RemoveFromContainerRequestH\x00R\x1dremoveFromContainerByKeyValue\x12a\n" +
+	"\x1cremove_from_container_by_key\x18\x10 \x01(\v2\x1f.hurricache.ContainerGetRequestH\x00R\x18removeFromContainerByKey\x12`\n" +
+	"\x1aupdate_in_container_by_key\x18\x11 \x01(\v2\".hurricache.UpdateContainerRequestH\x00R\x16updateInContainerByKey\x12?\n" +
+	"\x0fcompare_and_set\x18\x12 \x01(\v2\x15.hurricache.AtomicCasH\x00R\rcompareAndSet\x12\x18\n" +
+	"\aversion\x18\x13 \x01(\x04R\aversion\x12\x1c\n" +
+	"\ttimestamp\x18\x14 \x01(\x04R\ttimestamp\x12\x1d\n" +
+	"\arestore\x18\x15 \x01(\bH\x01R\arestore\x88\x01\x01B\t\n" +
+	"\apayloadB\n" +
+	"\n" +
+	"\b_restore\"\xb1\x01\n" +
 	"\x12BatchSingleMessage\x12\\\n" +
 	"\x18replication_command_type\x18\x01 \x01(\x0e2\".hurricache.ReplicationCommandTypeR\x16replicationCommandType\x12=\n" +
 	"\rbatch_command\x18\x02 \x01(\v2\x18.hurricache.BatchCommandR\fbatchCommand\"b\n" +
 	"\fBatchMessage\x12R\n" +
-	"\x15batch_single_messages\x18\x01 \x03(\v2\x1e.hurricache.BatchSingleMessageR\x13batchSingleMessages*5\n" +
+	"\x15batch_single_messages\x18\x01 \x03(\v2\x1e.hurricache.BatchSingleMessageR\x13batchSingleMessages\"J\n" +
+	"\vRepResponse\x12\x16\n" +
+	"\x06status\x18\x01 \x01(\bR\x06status\x12#\n" +
+	"\rerror_indexes\x18\x02 \x03(\rR\ferrorIndexes*5\n" +
 	"\tValueType\x12\b\n" +
 	"\x04AUTO\x10\x00\x12\t\n" +
 	"\x05BYTES\x10\x01\x12\a\n" +
@@ -3475,37 +3679,10 @@ const file_cache_proto_rawDesc = "" +
 	"\x10ADD_TO_CONTAINER\x10\x18\x12 \n" +
 	"\x1cREMOVE_FROM_CONTAINER_BY_KEY\x10\x19\x12\x1e\n" +
 	"\x1aUPDATE_IN_CONTAINER_BY_KEY\x10\x1a\x12\v\n" +
-	"\aUNKNOWN\x10\x1b2\xc8\x0e\n" +
-	"\x16DataReplicationService\x12D\n" +
-	"\fbatchMessage\x12\x18.hurricache.BatchMessage\x1a\x18.hurricache.BoolResponse\"\x00\x12A\n" +
-	"\n" +
-	"lockObject\x12\x17.hurricache.LockRequest\x1a\x18.hurricache.BoolResponse\"\x00\x12E\n" +
-	"\funlockObject\x12\x19.hurricache.UnLockRequest\x1a\x18.hurricache.BoolResponse\"\x00\x12<\n" +
-	"\x06setTtl\x12\x16.hurricache.TtlRequest\x1a\x18.hurricache.BoolResponse\"\x00\x12D\n" +
-	"\vupdateValue\x12\x19.hurricache.UpdateRequest\x1a\x18.hurricache.BoolResponse\"\x00\x12G\n" +
-	"\x0ecreateKeyValue\x12\x19.hurricache.CreateRequest\x1a\x18.hurricache.BoolResponse\"\x00\x12<\n" +
-	"\x06remove\x12\x16.hurricache.GetRequest\x1a\x18.hurricache.BoolResponse\"\x00\x12Q\n" +
-	"\x0fcreateContainer\x12\".hurricache.CreateContainerRequest\x1a\x18.hurricache.BoolResponse\"\x00\x12X\n" +
-	"\x16updateValueInContainer\x12\".hurricache.UpdateContainerRequest\x1a\x18.hurricache.BoolResponse\"\x00\x12@\n" +
-	"\n" +
-	"removeTail\x12\x16.hurricache.GetRequest\x1a\x18.hurricache.BoolResponse\"\x00\x12@\n" +
-	"\n" +
-	"removeHead\x12\x16.hurricache.GetRequest\x1a\x18.hurricache.BoolResponse\"\x00\x12U\n" +
-	"\x17removeElementAtPosition\x12\x1e.hurricache.KeyPositionRequest\x1a\x18.hurricache.BoolResponse\"\x00\x12c\n" +
-	"\x1dremoveFromContainerByKeyValue\x12&.hurricache.RemoveFromContainerRequest\x1a\x18.hurricache.BoolResponse\"\x00\x12P\n" +
-	"\x11removeInContainer\x12\x1f.hurricache.ContainerGetRequest\x1a\x18.hurricache.BoolResponse\"\x00\x12H\n" +
-	"\x10addElementToTail\x12\x18.hurricache.AddToRequest\x1a\x18.hurricache.BoolResponse\"\x00\x12H\n" +
-	"\x10addElementToHead\x12\x18.hurricache.AddToRequest\x1a\x18.hurricache.BoolResponse\"\x00\x12B\n" +
-	"\n" +
-	"addElement\x12\x18.hurricache.AddToRequest\x1a\x18.hurricache.BoolResponse\"\x00\x12V\n" +
-	"\x1baddElementToPositionByValue\x12\x1b.hurricache.AddToValRequest\x1a\x18.hurricache.BoolResponse\"\x00\x12G\n" +
-	"\x0eatomicExchange\x12\x19.hurricache.CreateRequest\x1a\x18.hurricache.BoolResponse\"\x00\x12B\n" +
-	"\tatomicAdd\x12\x19.hurricache.CreateRequest\x1a\x18.hurricache.BoolResponse\"\x00\x12B\n" +
-	"\tatomicSub\x12\x19.hurricache.CreateRequest\x1a\x18.hurricache.BoolResponse\"\x00\x12A\n" +
-	"\batomicOr\x12\x19.hurricache.CreateRequest\x1a\x18.hurricache.BoolResponse\"\x00\x12B\n" +
-	"\tatomicAnd\x12\x19.hurricache.CreateRequest\x1a\x18.hurricache.BoolResponse\"\x00\x12B\n" +
-	"\tatomicXor\x12\x19.hurricache.CreateRequest\x1a\x18.hurricache.BoolResponse\"\x00\x12H\n" +
-	"\x13atomicCompareAndSet\x12\x15.hurricache.AtomicCas\x1a\x18.hurricache.BoolResponse\"\x002\xbd\x18\n" +
+	"\aUNKNOWN\x10\x1b2\xa9\x01\n" +
+	"\x16DataReplicationService\x12C\n" +
+	"\fbatchMessage\x12\x18.hurricache.BatchMessage\x1a\x17.hurricache.RepResponse\"\x00\x12J\n" +
+	"\rsingleMessage\x12\x1e.hurricache.BatchSingleMessage\x1a\x17.hurricache.RepResponse\"\x002\xbd\x18\n" +
 	"\x15HurriCacheGrpcService\x12A\n" +
 	"\n" +
 	"lockObject\x12\x17.hurricache.LockRequest\x1a\x18.hurricache.LockResponse\"\x00\x12G\n" +
@@ -3568,7 +3745,7 @@ func file_cache_proto_rawDescGZIP() []byte {
 }
 
 var file_cache_proto_enumTypes = make([]protoimpl.EnumInfo, 5)
-var file_cache_proto_msgTypes = make([]protoimpl.MessageInfo, 41)
+var file_cache_proto_msgTypes = make([]protoimpl.MessageInfo, 42)
 var file_cache_proto_goTypes = []any{
 	(ValueType)(0),                     // 0: hurricache.ValueType
 	(ContainerType)(0),                 // 1: hurricache.ContainerType
@@ -3616,6 +3793,7 @@ var file_cache_proto_goTypes = []any{
 	(*BatchCommand)(nil),               // 43: hurricache.BatchCommand
 	(*BatchSingleMessage)(nil),         // 44: hurricache.BatchSingleMessage
 	(*BatchMessage)(nil),               // 45: hurricache.BatchMessage
+	(*RepResponse)(nil),                // 46: hurricache.RepResponse
 }
 var file_cache_proto_depIdxs = []int32{
 	6,   // 0: hurricache.Key.payload:type_name -> hurricache.KeyBinaryPayload
@@ -3711,139 +3889,93 @@ var file_cache_proto_depIdxs = []int32{
 	43,  // 90: hurricache.BatchSingleMessage.batch_command:type_name -> hurricache.BatchCommand
 	44,  // 91: hurricache.BatchMessage.batch_single_messages:type_name -> hurricache.BatchSingleMessage
 	45,  // 92: hurricache.DataReplicationService.batchMessage:input_type -> hurricache.BatchMessage
-	36,  // 93: hurricache.DataReplicationService.lockObject:input_type -> hurricache.LockRequest
-	37,  // 94: hurricache.DataReplicationService.unlockObject:input_type -> hurricache.UnLockRequest
-	16,  // 95: hurricache.DataReplicationService.setTtl:input_type -> hurricache.TtlRequest
-	20,  // 96: hurricache.DataReplicationService.updateValue:input_type -> hurricache.UpdateRequest
-	19,  // 97: hurricache.DataReplicationService.createKeyValue:input_type -> hurricache.CreateRequest
-	14,  // 98: hurricache.DataReplicationService.remove:input_type -> hurricache.GetRequest
-	32,  // 99: hurricache.DataReplicationService.createContainer:input_type -> hurricache.CreateContainerRequest
-	21,  // 100: hurricache.DataReplicationService.updateValueInContainer:input_type -> hurricache.UpdateContainerRequest
-	14,  // 101: hurricache.DataReplicationService.removeTail:input_type -> hurricache.GetRequest
-	14,  // 102: hurricache.DataReplicationService.removeHead:input_type -> hurricache.GetRequest
-	31,  // 103: hurricache.DataReplicationService.removeElementAtPosition:input_type -> hurricache.KeyPositionRequest
-	35,  // 104: hurricache.DataReplicationService.removeFromContainerByKeyValue:input_type -> hurricache.RemoveFromContainerRequest
-	15,  // 105: hurricache.DataReplicationService.removeInContainer:input_type -> hurricache.ContainerGetRequest
-	33,  // 106: hurricache.DataReplicationService.addElementToTail:input_type -> hurricache.AddToRequest
-	33,  // 107: hurricache.DataReplicationService.addElementToHead:input_type -> hurricache.AddToRequest
-	33,  // 108: hurricache.DataReplicationService.addElement:input_type -> hurricache.AddToRequest
-	34,  // 109: hurricache.DataReplicationService.addElementToPositionByValue:input_type -> hurricache.AddToValRequest
-	19,  // 110: hurricache.DataReplicationService.atomicExchange:input_type -> hurricache.CreateRequest
-	19,  // 111: hurricache.DataReplicationService.atomicAdd:input_type -> hurricache.CreateRequest
-	19,  // 112: hurricache.DataReplicationService.atomicSub:input_type -> hurricache.CreateRequest
-	19,  // 113: hurricache.DataReplicationService.atomicOr:input_type -> hurricache.CreateRequest
-	19,  // 114: hurricache.DataReplicationService.atomicAnd:input_type -> hurricache.CreateRequest
-	19,  // 115: hurricache.DataReplicationService.atomicXor:input_type -> hurricache.CreateRequest
-	42,  // 116: hurricache.DataReplicationService.atomicCompareAndSet:input_type -> hurricache.AtomicCas
-	36,  // 117: hurricache.HurriCacheGrpcService.lockObject:input_type -> hurricache.LockRequest
-	37,  // 118: hurricache.HurriCacheGrpcService.unlockObject:input_type -> hurricache.UnLockRequest
-	16,  // 119: hurricache.HurriCacheGrpcService.setTtl:input_type -> hurricache.TtlRequest
-	14,  // 120: hurricache.HurriCacheGrpcService.getTtl:input_type -> hurricache.GetRequest
-	19,  // 121: hurricache.HurriCacheGrpcService.createKeyValue:input_type -> hurricache.CreateRequest
-	14,  // 122: hurricache.HurriCacheGrpcService.getValue:input_type -> hurricache.GetRequest
-	14,  // 123: hurricache.HurriCacheGrpcService.getAndDeleteValue:input_type -> hurricache.GetRequest
-	14,  // 124: hurricache.HurriCacheGrpcService.existKey:input_type -> hurricache.GetRequest
-	20,  // 125: hurricache.HurriCacheGrpcService.updateValue:input_type -> hurricache.UpdateRequest
-	14,  // 126: hurricache.HurriCacheGrpcService.remove:input_type -> hurricache.GetRequest
-	32,  // 127: hurricache.HurriCacheGrpcService.createContainer:input_type -> hurricache.CreateContainerRequest
-	14,  // 128: hurricache.HurriCacheGrpcService.getContainer:input_type -> hurricache.GetRequest
-	14,  // 129: hurricache.HurriCacheGrpcService.getSize:input_type -> hurricache.GetRequest
-	14,  // 130: hurricache.HurriCacheGrpcService.getTail:input_type -> hurricache.GetRequest
-	14,  // 131: hurricache.HurriCacheGrpcService.getHead:input_type -> hurricache.GetRequest
-	15,  // 132: hurricache.HurriCacheGrpcService.getValueInContainerByKey:input_type -> hurricache.ContainerGetRequest
-	31,  // 133: hurricache.HurriCacheGrpcService.getElementAtPosition:input_type -> hurricache.KeyPositionRequest
-	15,  // 134: hurricache.HurriCacheGrpcService.existInContainerByKey:input_type -> hurricache.ContainerGetRequest
-	14,  // 135: hurricache.HurriCacheGrpcService.getAndDeleteHead:input_type -> hurricache.GetRequest
-	14,  // 136: hurricache.HurriCacheGrpcService.getAndDeleteTail:input_type -> hurricache.GetRequest
-	31,  // 137: hurricache.HurriCacheGrpcService.getAndDeleteElementAtPosition:input_type -> hurricache.KeyPositionRequest
-	15,  // 138: hurricache.HurriCacheGrpcService.getAndDeleteValueInContainer:input_type -> hurricache.ContainerGetRequest
-	21,  // 139: hurricache.HurriCacheGrpcService.updateValueInContainer:input_type -> hurricache.UpdateContainerRequest
-	31,  // 140: hurricache.HurriCacheGrpcService.getElementsInRange:input_type -> hurricache.KeyPositionRequest
-	31,  // 141: hurricache.HurriCacheGrpcService.getAndDeleteElementsInRange:input_type -> hurricache.KeyPositionRequest
-	14,  // 142: hurricache.HurriCacheGrpcService.deleteHead:input_type -> hurricache.GetRequest
-	14,  // 143: hurricache.HurriCacheGrpcService.deleteTail:input_type -> hurricache.GetRequest
-	31,  // 144: hurricache.HurriCacheGrpcService.deleteElementAtPosition:input_type -> hurricache.KeyPositionRequest
-	35,  // 145: hurricache.HurriCacheGrpcService.deleteFromContainerByKeyValue:input_type -> hurricache.RemoveFromContainerRequest
-	15,  // 146: hurricache.HurriCacheGrpcService.deleteFromContainerByKey:input_type -> hurricache.ContainerGetRequest
-	33,  // 147: hurricache.HurriCacheGrpcService.addElementToTail:input_type -> hurricache.AddToRequest
-	33,  // 148: hurricache.HurriCacheGrpcService.addElementToHead:input_type -> hurricache.AddToRequest
-	33,  // 149: hurricache.HurriCacheGrpcService.addElement:input_type -> hurricache.AddToRequest
-	34,  // 150: hurricache.HurriCacheGrpcService.addElementToPositionByValue:input_type -> hurricache.AddToValRequest
-	19,  // 151: hurricache.HurriCacheGrpcService.atomicExchange:input_type -> hurricache.CreateRequest
-	19,  // 152: hurricache.HurriCacheGrpcService.atomicAdd:input_type -> hurricache.CreateRequest
-	19,  // 153: hurricache.HurriCacheGrpcService.atomicSub:input_type -> hurricache.CreateRequest
-	19,  // 154: hurricache.HurriCacheGrpcService.atomicOr:input_type -> hurricache.CreateRequest
-	19,  // 155: hurricache.HurriCacheGrpcService.atomicAnd:input_type -> hurricache.CreateRequest
-	19,  // 156: hurricache.HurriCacheGrpcService.atomicXor:input_type -> hurricache.CreateRequest
-	42,  // 157: hurricache.HurriCacheGrpcService.atomicCompareAndSet:input_type -> hurricache.AtomicCas
-	24,  // 158: hurricache.DataReplicationService.batchMessage:output_type -> hurricache.BoolResponse
-	24,  // 159: hurricache.DataReplicationService.lockObject:output_type -> hurricache.BoolResponse
-	24,  // 160: hurricache.DataReplicationService.unlockObject:output_type -> hurricache.BoolResponse
-	24,  // 161: hurricache.DataReplicationService.setTtl:output_type -> hurricache.BoolResponse
-	24,  // 162: hurricache.DataReplicationService.updateValue:output_type -> hurricache.BoolResponse
-	24,  // 163: hurricache.DataReplicationService.createKeyValue:output_type -> hurricache.BoolResponse
-	24,  // 164: hurricache.DataReplicationService.remove:output_type -> hurricache.BoolResponse
-	24,  // 165: hurricache.DataReplicationService.createContainer:output_type -> hurricache.BoolResponse
-	24,  // 166: hurricache.DataReplicationService.updateValueInContainer:output_type -> hurricache.BoolResponse
-	24,  // 167: hurricache.DataReplicationService.removeTail:output_type -> hurricache.BoolResponse
-	24,  // 168: hurricache.DataReplicationService.removeHead:output_type -> hurricache.BoolResponse
-	24,  // 169: hurricache.DataReplicationService.removeElementAtPosition:output_type -> hurricache.BoolResponse
-	24,  // 170: hurricache.DataReplicationService.removeFromContainerByKeyValue:output_type -> hurricache.BoolResponse
-	24,  // 171: hurricache.DataReplicationService.removeInContainer:output_type -> hurricache.BoolResponse
-	24,  // 172: hurricache.DataReplicationService.addElementToTail:output_type -> hurricache.BoolResponse
-	24,  // 173: hurricache.DataReplicationService.addElementToHead:output_type -> hurricache.BoolResponse
-	24,  // 174: hurricache.DataReplicationService.addElement:output_type -> hurricache.BoolResponse
-	24,  // 175: hurricache.DataReplicationService.addElementToPositionByValue:output_type -> hurricache.BoolResponse
-	24,  // 176: hurricache.DataReplicationService.atomicExchange:output_type -> hurricache.BoolResponse
-	24,  // 177: hurricache.DataReplicationService.atomicAdd:output_type -> hurricache.BoolResponse
-	24,  // 178: hurricache.DataReplicationService.atomicSub:output_type -> hurricache.BoolResponse
-	24,  // 179: hurricache.DataReplicationService.atomicOr:output_type -> hurricache.BoolResponse
-	24,  // 180: hurricache.DataReplicationService.atomicAnd:output_type -> hurricache.BoolResponse
-	24,  // 181: hurricache.DataReplicationService.atomicXor:output_type -> hurricache.BoolResponse
-	24,  // 182: hurricache.DataReplicationService.atomicCompareAndSet:output_type -> hurricache.BoolResponse
-	38,  // 183: hurricache.HurriCacheGrpcService.lockObject:output_type -> hurricache.LockResponse
-	39,  // 184: hurricache.HurriCacheGrpcService.unlockObject:output_type -> hurricache.UnlockResponse
-	24,  // 185: hurricache.HurriCacheGrpcService.setTtl:output_type -> hurricache.BoolResponse
-	17,  // 186: hurricache.HurriCacheGrpcService.getTtl:output_type -> hurricache.TtlResponse
-	29,  // 187: hurricache.HurriCacheGrpcService.createKeyValue:output_type -> hurricache.KeyHintResponse
-	26,  // 188: hurricache.HurriCacheGrpcService.getValue:output_type -> hurricache.ValueResponse
-	26,  // 189: hurricache.HurriCacheGrpcService.getAndDeleteValue:output_type -> hurricache.ValueResponse
-	24,  // 190: hurricache.HurriCacheGrpcService.existKey:output_type -> hurricache.BoolResponse
-	28,  // 191: hurricache.HurriCacheGrpcService.updateValue:output_type -> hurricache.UpdateValueResponse
-	24,  // 192: hurricache.HurriCacheGrpcService.remove:output_type -> hurricache.BoolResponse
-	29,  // 193: hurricache.HurriCacheGrpcService.createContainer:output_type -> hurricache.KeyHintResponse
-	27,  // 194: hurricache.HurriCacheGrpcService.getContainer:output_type -> hurricache.BatchValueResponse
-	25,  // 195: hurricache.HurriCacheGrpcService.getSize:output_type -> hurricache.IntResponse
-	26,  // 196: hurricache.HurriCacheGrpcService.getTail:output_type -> hurricache.ValueResponse
-	26,  // 197: hurricache.HurriCacheGrpcService.getHead:output_type -> hurricache.ValueResponse
-	26,  // 198: hurricache.HurriCacheGrpcService.getValueInContainerByKey:output_type -> hurricache.ValueResponse
-	26,  // 199: hurricache.HurriCacheGrpcService.getElementAtPosition:output_type -> hurricache.ValueResponse
-	24,  // 200: hurricache.HurriCacheGrpcService.existInContainerByKey:output_type -> hurricache.BoolResponse
-	26,  // 201: hurricache.HurriCacheGrpcService.getAndDeleteHead:output_type -> hurricache.ValueResponse
-	26,  // 202: hurricache.HurriCacheGrpcService.getAndDeleteTail:output_type -> hurricache.ValueResponse
-	26,  // 203: hurricache.HurriCacheGrpcService.getAndDeleteElementAtPosition:output_type -> hurricache.ValueResponse
-	26,  // 204: hurricache.HurriCacheGrpcService.getAndDeleteValueInContainer:output_type -> hurricache.ValueResponse
-	28,  // 205: hurricache.HurriCacheGrpcService.updateValueInContainer:output_type -> hurricache.UpdateValueResponse
-	27,  // 206: hurricache.HurriCacheGrpcService.getElementsInRange:output_type -> hurricache.BatchValueResponse
-	27,  // 207: hurricache.HurriCacheGrpcService.getAndDeleteElementsInRange:output_type -> hurricache.BatchValueResponse
-	25,  // 208: hurricache.HurriCacheGrpcService.deleteHead:output_type -> hurricache.IntResponse
-	25,  // 209: hurricache.HurriCacheGrpcService.deleteTail:output_type -> hurricache.IntResponse
-	25,  // 210: hurricache.HurriCacheGrpcService.deleteElementAtPosition:output_type -> hurricache.IntResponse
-	25,  // 211: hurricache.HurriCacheGrpcService.deleteFromContainerByKeyValue:output_type -> hurricache.IntResponse
-	25,  // 212: hurricache.HurriCacheGrpcService.deleteFromContainerByKey:output_type -> hurricache.IntResponse
-	25,  // 213: hurricache.HurriCacheGrpcService.addElementToTail:output_type -> hurricache.IntResponse
-	25,  // 214: hurricache.HurriCacheGrpcService.addElementToHead:output_type -> hurricache.IntResponse
-	25,  // 215: hurricache.HurriCacheGrpcService.addElement:output_type -> hurricache.IntResponse
-	25,  // 216: hurricache.HurriCacheGrpcService.addElementToPositionByValue:output_type -> hurricache.IntResponse
-	26,  // 217: hurricache.HurriCacheGrpcService.atomicExchange:output_type -> hurricache.ValueResponse
-	26,  // 218: hurricache.HurriCacheGrpcService.atomicAdd:output_type -> hurricache.ValueResponse
-	26,  // 219: hurricache.HurriCacheGrpcService.atomicSub:output_type -> hurricache.ValueResponse
-	26,  // 220: hurricache.HurriCacheGrpcService.atomicOr:output_type -> hurricache.ValueResponse
-	26,  // 221: hurricache.HurriCacheGrpcService.atomicAnd:output_type -> hurricache.ValueResponse
-	26,  // 222: hurricache.HurriCacheGrpcService.atomicXor:output_type -> hurricache.ValueResponse
-	41,  // 223: hurricache.HurriCacheGrpcService.atomicCompareAndSet:output_type -> hurricache.AtomicCasRes
-	158, // [158:224] is the sub-list for method output_type
-	92,  // [92:158] is the sub-list for method input_type
+	44,  // 93: hurricache.DataReplicationService.singleMessage:input_type -> hurricache.BatchSingleMessage
+	36,  // 94: hurricache.HurriCacheGrpcService.lockObject:input_type -> hurricache.LockRequest
+	37,  // 95: hurricache.HurriCacheGrpcService.unlockObject:input_type -> hurricache.UnLockRequest
+	16,  // 96: hurricache.HurriCacheGrpcService.setTtl:input_type -> hurricache.TtlRequest
+	14,  // 97: hurricache.HurriCacheGrpcService.getTtl:input_type -> hurricache.GetRequest
+	19,  // 98: hurricache.HurriCacheGrpcService.createKeyValue:input_type -> hurricache.CreateRequest
+	14,  // 99: hurricache.HurriCacheGrpcService.getValue:input_type -> hurricache.GetRequest
+	14,  // 100: hurricache.HurriCacheGrpcService.getAndDeleteValue:input_type -> hurricache.GetRequest
+	14,  // 101: hurricache.HurriCacheGrpcService.existKey:input_type -> hurricache.GetRequest
+	20,  // 102: hurricache.HurriCacheGrpcService.updateValue:input_type -> hurricache.UpdateRequest
+	14,  // 103: hurricache.HurriCacheGrpcService.remove:input_type -> hurricache.GetRequest
+	32,  // 104: hurricache.HurriCacheGrpcService.createContainer:input_type -> hurricache.CreateContainerRequest
+	14,  // 105: hurricache.HurriCacheGrpcService.getContainer:input_type -> hurricache.GetRequest
+	14,  // 106: hurricache.HurriCacheGrpcService.getSize:input_type -> hurricache.GetRequest
+	14,  // 107: hurricache.HurriCacheGrpcService.getTail:input_type -> hurricache.GetRequest
+	14,  // 108: hurricache.HurriCacheGrpcService.getHead:input_type -> hurricache.GetRequest
+	15,  // 109: hurricache.HurriCacheGrpcService.getValueInContainerByKey:input_type -> hurricache.ContainerGetRequest
+	31,  // 110: hurricache.HurriCacheGrpcService.getElementAtPosition:input_type -> hurricache.KeyPositionRequest
+	15,  // 111: hurricache.HurriCacheGrpcService.existInContainerByKey:input_type -> hurricache.ContainerGetRequest
+	14,  // 112: hurricache.HurriCacheGrpcService.getAndDeleteHead:input_type -> hurricache.GetRequest
+	14,  // 113: hurricache.HurriCacheGrpcService.getAndDeleteTail:input_type -> hurricache.GetRequest
+	31,  // 114: hurricache.HurriCacheGrpcService.getAndDeleteElementAtPosition:input_type -> hurricache.KeyPositionRequest
+	15,  // 115: hurricache.HurriCacheGrpcService.getAndDeleteValueInContainer:input_type -> hurricache.ContainerGetRequest
+	21,  // 116: hurricache.HurriCacheGrpcService.updateValueInContainer:input_type -> hurricache.UpdateContainerRequest
+	31,  // 117: hurricache.HurriCacheGrpcService.getElementsInRange:input_type -> hurricache.KeyPositionRequest
+	31,  // 118: hurricache.HurriCacheGrpcService.getAndDeleteElementsInRange:input_type -> hurricache.KeyPositionRequest
+	14,  // 119: hurricache.HurriCacheGrpcService.deleteHead:input_type -> hurricache.GetRequest
+	14,  // 120: hurricache.HurriCacheGrpcService.deleteTail:input_type -> hurricache.GetRequest
+	31,  // 121: hurricache.HurriCacheGrpcService.deleteElementAtPosition:input_type -> hurricache.KeyPositionRequest
+	35,  // 122: hurricache.HurriCacheGrpcService.deleteFromContainerByKeyValue:input_type -> hurricache.RemoveFromContainerRequest
+	15,  // 123: hurricache.HurriCacheGrpcService.deleteFromContainerByKey:input_type -> hurricache.ContainerGetRequest
+	33,  // 124: hurricache.HurriCacheGrpcService.addElementToTail:input_type -> hurricache.AddToRequest
+	33,  // 125: hurricache.HurriCacheGrpcService.addElementToHead:input_type -> hurricache.AddToRequest
+	33,  // 126: hurricache.HurriCacheGrpcService.addElement:input_type -> hurricache.AddToRequest
+	34,  // 127: hurricache.HurriCacheGrpcService.addElementToPositionByValue:input_type -> hurricache.AddToValRequest
+	19,  // 128: hurricache.HurriCacheGrpcService.atomicExchange:input_type -> hurricache.CreateRequest
+	19,  // 129: hurricache.HurriCacheGrpcService.atomicAdd:input_type -> hurricache.CreateRequest
+	19,  // 130: hurricache.HurriCacheGrpcService.atomicSub:input_type -> hurricache.CreateRequest
+	19,  // 131: hurricache.HurriCacheGrpcService.atomicOr:input_type -> hurricache.CreateRequest
+	19,  // 132: hurricache.HurriCacheGrpcService.atomicAnd:input_type -> hurricache.CreateRequest
+	19,  // 133: hurricache.HurriCacheGrpcService.atomicXor:input_type -> hurricache.CreateRequest
+	42,  // 134: hurricache.HurriCacheGrpcService.atomicCompareAndSet:input_type -> hurricache.AtomicCas
+	46,  // 135: hurricache.DataReplicationService.batchMessage:output_type -> hurricache.RepResponse
+	46,  // 136: hurricache.DataReplicationService.singleMessage:output_type -> hurricache.RepResponse
+	38,  // 137: hurricache.HurriCacheGrpcService.lockObject:output_type -> hurricache.LockResponse
+	39,  // 138: hurricache.HurriCacheGrpcService.unlockObject:output_type -> hurricache.UnlockResponse
+	24,  // 139: hurricache.HurriCacheGrpcService.setTtl:output_type -> hurricache.BoolResponse
+	17,  // 140: hurricache.HurriCacheGrpcService.getTtl:output_type -> hurricache.TtlResponse
+	29,  // 141: hurricache.HurriCacheGrpcService.createKeyValue:output_type -> hurricache.KeyHintResponse
+	26,  // 142: hurricache.HurriCacheGrpcService.getValue:output_type -> hurricache.ValueResponse
+	26,  // 143: hurricache.HurriCacheGrpcService.getAndDeleteValue:output_type -> hurricache.ValueResponse
+	24,  // 144: hurricache.HurriCacheGrpcService.existKey:output_type -> hurricache.BoolResponse
+	28,  // 145: hurricache.HurriCacheGrpcService.updateValue:output_type -> hurricache.UpdateValueResponse
+	24,  // 146: hurricache.HurriCacheGrpcService.remove:output_type -> hurricache.BoolResponse
+	29,  // 147: hurricache.HurriCacheGrpcService.createContainer:output_type -> hurricache.KeyHintResponse
+	27,  // 148: hurricache.HurriCacheGrpcService.getContainer:output_type -> hurricache.BatchValueResponse
+	25,  // 149: hurricache.HurriCacheGrpcService.getSize:output_type -> hurricache.IntResponse
+	26,  // 150: hurricache.HurriCacheGrpcService.getTail:output_type -> hurricache.ValueResponse
+	26,  // 151: hurricache.HurriCacheGrpcService.getHead:output_type -> hurricache.ValueResponse
+	26,  // 152: hurricache.HurriCacheGrpcService.getValueInContainerByKey:output_type -> hurricache.ValueResponse
+	26,  // 153: hurricache.HurriCacheGrpcService.getElementAtPosition:output_type -> hurricache.ValueResponse
+	24,  // 154: hurricache.HurriCacheGrpcService.existInContainerByKey:output_type -> hurricache.BoolResponse
+	26,  // 155: hurricache.HurriCacheGrpcService.getAndDeleteHead:output_type -> hurricache.ValueResponse
+	26,  // 156: hurricache.HurriCacheGrpcService.getAndDeleteTail:output_type -> hurricache.ValueResponse
+	26,  // 157: hurricache.HurriCacheGrpcService.getAndDeleteElementAtPosition:output_type -> hurricache.ValueResponse
+	26,  // 158: hurricache.HurriCacheGrpcService.getAndDeleteValueInContainer:output_type -> hurricache.ValueResponse
+	28,  // 159: hurricache.HurriCacheGrpcService.updateValueInContainer:output_type -> hurricache.UpdateValueResponse
+	27,  // 160: hurricache.HurriCacheGrpcService.getElementsInRange:output_type -> hurricache.BatchValueResponse
+	27,  // 161: hurricache.HurriCacheGrpcService.getAndDeleteElementsInRange:output_type -> hurricache.BatchValueResponse
+	25,  // 162: hurricache.HurriCacheGrpcService.deleteHead:output_type -> hurricache.IntResponse
+	25,  // 163: hurricache.HurriCacheGrpcService.deleteTail:output_type -> hurricache.IntResponse
+	25,  // 164: hurricache.HurriCacheGrpcService.deleteElementAtPosition:output_type -> hurricache.IntResponse
+	25,  // 165: hurricache.HurriCacheGrpcService.deleteFromContainerByKeyValue:output_type -> hurricache.IntResponse
+	25,  // 166: hurricache.HurriCacheGrpcService.deleteFromContainerByKey:output_type -> hurricache.IntResponse
+	25,  // 167: hurricache.HurriCacheGrpcService.addElementToTail:output_type -> hurricache.IntResponse
+	25,  // 168: hurricache.HurriCacheGrpcService.addElementToHead:output_type -> hurricache.IntResponse
+	25,  // 169: hurricache.HurriCacheGrpcService.addElement:output_type -> hurricache.IntResponse
+	25,  // 170: hurricache.HurriCacheGrpcService.addElementToPositionByValue:output_type -> hurricache.IntResponse
+	26,  // 171: hurricache.HurriCacheGrpcService.atomicExchange:output_type -> hurricache.ValueResponse
+	26,  // 172: hurricache.HurriCacheGrpcService.atomicAdd:output_type -> hurricache.ValueResponse
+	26,  // 173: hurricache.HurriCacheGrpcService.atomicSub:output_type -> hurricache.ValueResponse
+	26,  // 174: hurricache.HurriCacheGrpcService.atomicOr:output_type -> hurricache.ValueResponse
+	26,  // 175: hurricache.HurriCacheGrpcService.atomicAnd:output_type -> hurricache.ValueResponse
+	26,  // 176: hurricache.HurriCacheGrpcService.atomicXor:output_type -> hurricache.ValueResponse
+	41,  // 177: hurricache.HurriCacheGrpcService.atomicCompareAndSet:output_type -> hurricache.AtomicCasRes
+	135, // [135:178] is the sub-list for method output_type
+	92,  // [92:135] is the sub-list for method input_type
 	92,  // [92:92] is the sub-list for extension type_name
 	92,  // [92:92] is the sub-list for extension extendee
 	0,   // [0:92] is the sub-list for field type_name
@@ -3899,14 +4031,30 @@ func file_cache_proto_init() {
 		(*AtomicCas_ElementKey)(nil),
 		(*AtomicCas_OrderedElementKey)(nil),
 	}
-	file_cache_proto_msgTypes[38].OneofWrappers = []any{}
+	file_cache_proto_msgTypes[38].OneofWrappers = []any{
+		(*BatchCommand_LockRequest)(nil),
+		(*BatchCommand_UnLockRequest)(nil),
+		(*BatchCommand_TtlRequest)(nil),
+		(*BatchCommand_UpdateRequest)(nil),
+		(*BatchCommand_CreateRequest)(nil),
+		(*BatchCommand_GetRequest)(nil),
+		(*BatchCommand_CreateContainerRequest)(nil),
+		(*BatchCommand_KeyPositionRequest)(nil),
+		(*BatchCommand_KeyRangeRequest)(nil),
+		(*BatchCommand_AddToListRequest)(nil),
+		(*BatchCommand_AddToPosByVal)(nil),
+		(*BatchCommand_RemoveFromContainerByKeyValue)(nil),
+		(*BatchCommand_RemoveFromContainerByKey)(nil),
+		(*BatchCommand_UpdateInContainerByKey)(nil),
+		(*BatchCommand_CompareAndSet)(nil),
+	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_cache_proto_rawDesc), len(file_cache_proto_rawDesc)),
 			NumEnums:      5,
-			NumMessages:   41,
+			NumMessages:   42,
 			NumExtensions: 0,
 			NumServices:   2,
 		},

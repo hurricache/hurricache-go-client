@@ -31,7 +31,7 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type CoordinatorServiceClient interface {
-	// init message sent node to neighbours to coordinator  interface
+	//init message sent node to neighbours to coordinator  interface
 	Init(ctx context.Context, in *PeerAnnounceRequest, opts ...grpc.CallOption) (*PeerAnnounceReply, error)
 	Ping(ctx context.Context, in *Ping, opts ...grpc.CallOption) (*Pong, error)
 	GetRoutingInfo(ctx context.Context, in *PeerRoutingRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[PeerRouting], error)
@@ -130,7 +130,7 @@ type CoordinatorService_ProvideGlobalRoutingInfoClient = grpc.ServerStreamingCli
 // All implementations must embed UnimplementedCoordinatorServiceServer
 // for forward compatibility.
 type CoordinatorServiceServer interface {
-	// init message sent node to neighbours to coordinator  interface
+	//init message sent node to neighbours to coordinator  interface
 	Init(context.Context, *PeerAnnounceRequest) (*PeerAnnounceReply, error)
 	Ping(context.Context, *Ping) (*Pong, error)
 	GetRoutingInfo(*PeerRoutingRequest, grpc.ServerStreamingServer[PeerRouting]) error
