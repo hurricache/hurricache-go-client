@@ -78,7 +78,7 @@ func TestJavaTypedFixtures(t *testing.T) {
 			}
 			out := &pb.BatchMessage{}
 			for i, row := range updates.BatchSingleMessages {
-				u := row.BatchCommand.UpdateInContainerByKey
+				u := row.BatchCommand.GetUpdateInContainerByKey()
 				if i < 2 {
 					k := u.GetOrderedElementKey()
 					if k == nil || k.Order == nil || *k.Order != 10 || k.GetClientId() != 17 {
@@ -108,7 +108,7 @@ func TestJavaTypedFixtures(t *testing.T) {
 					wire, _ := encodeValue(Int(0), nil, config)
 					u = &pb.UpdateContainerRequest{Key: u.Key, Keys: u.Keys, Values: &pb.UpdateContainerRequest_Value{Value: wire}}
 				}
-				out.BatchSingleMessages = append(out.BatchSingleMessages, &pb.BatchSingleMessage{ReplicationCommandType: pb.ReplicationCommandType_UPDATE_IN_CONTAINER_BY_KEY, BatchCommand: &pb.BatchCommand{UpdateInContainerByKey: u}})
+				out.BatchSingleMessages = append(out.BatchSingleMessages, &pb.BatchSingleMessage{ReplicationCommandType: pb.ReplicationCommandType_UPDATE_IN_CONTAINER_BY_KEY, BatchCommand: &pb.BatchCommand{Payload: &pb.BatchCommand_UpdateInContainerByKey{UpdateInContainerByKey: u}}})
 			}
 			write(".updates", out)
 		})

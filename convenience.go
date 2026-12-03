@@ -248,6 +248,57 @@ func (c *Client) GetAndDeleteVectorElementsInRange(ctx context.Context, key []by
 	return d.Values, e
 }
 
+// GetQueueElementsInRange peeks a positional window of a Queue without removal.
+// Index 0 is the head; end is inclusive; nil end reads through the tail.
+// Reverse only flips the return order, the selected window is unchanged.
+func (c *Client) GetQueueElementsInRange(ctx context.Context, key []byte, start, end *uint64, reverse bool, o Options) ([]Variant, error) {
+	p := Position{OmitStart: start == nil, End: copyPtr(end), Type: Ptr(Queue), Reverse: reverse}
+	if start != nil {
+		p.Start = *start
+	}
+	d, e := c.GetElementInRange(ctx, key, p, o)
+	if e == nil && len(d.Values)+len(d.OrderedValues)+len(d.Entries)+len(d.OrderedEntries) != len(d.Values) {
+		e = status.Error(codes.DataLoss, "unexpected range representation")
+	}
+	return d.Values, e
+}
+
+// GetAndDeleteQueueElementsInRange atomically pops a positional window of a Queue.
+// start=0, end=N-1 pops the N oldest elements in FIFO order; nil end drains through
+// the tail. Reverse only flips the return order, the removed set is unchanged.
+func (c *Client) GetAndDeleteQueueElementsInRange(ctx context.Context, key []byte, start, end *uint64, reverse bool, o Options) ([]Variant, error) {
+	p := Position{OmitStart: start == nil, End: copyPtr(end), Type: Ptr(Queue), Reverse: reverse}
+	if start != nil {
+		p.Start = *start
+	}
+	d, e := c.PopRange(ctx, key, p, o)
+	if e == nil && len(d.Values)+len(d.OrderedValues)+len(d.Entries)+len(d.OrderedEntries) != len(d.Values) {
+		e = status.Error(codes.DataLoss, "unexpected range representation")
+	}
+	return d.Values, e
+}
+
+// PopQueueHead atomically pops up to count oldest elements in FIFO order,
+// returning fewer when the queue holds less. count == 0 yields an empty slice.
+func (c *Client) PopQueueHead(ctx context.Context, key []byte, count uint64, o Options) ([]Variant, error) {
+	if count == 0 {
+		return []Variant{}, nil
+	}
+	if count == 1 {
+		// A range end of 0 means "through the tail" in collect(); a single pop is exact.
+		v, e := c.PopHead(ctx, key, o)
+		if e != nil {
+			return nil, e
+		}
+		if v.IsNone() {
+			return []Variant{}, nil
+		}
+		return []Variant{v}, nil
+	}
+	end := count - 1
+	return c.GetAndDeleteQueueElementsInRange(ctx, key, nil, &end, false, o)
+}
+
 func (c *Client) GetElementInRangeOrderedSet(ctx context.Context, key []byte, start, end *uint64, reverse bool, o Options) ([]OrderedVariant, error) {
 	p := Position{OmitStart: start == nil, End: copyPtr(end), Type: Ptr(OrderedSet), Reverse: reverse}
 	if start != nil {

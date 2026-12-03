@@ -264,7 +264,7 @@ type HurriCacheGrpcServiceClient interface {
 	UpdateValueInContainer(ctx context.Context, in *UpdateContainerRequest, opts ...grpc.CallOption) (*UpdateValueResponse, error)
 	// --------------------------------------------------------------------------
 	// Range Reads
-	// Supported targets: VECTOR, LIST, ORDERED_MAP, ORDERED_SET
+	// Supported targets: VECTOR, LIST, QUEUE, ORDERED_MAP, ORDERED_SET
 	// --------------------------------------------------------------------------
 	GetElementsInRange(ctx context.Context, in *KeyPositionRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[BatchValueResponse], error)
 	GetAndDeleteElementsInRange(ctx context.Context, in *KeyPositionRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[BatchValueResponse], error)
@@ -800,7 +800,7 @@ type HurriCacheGrpcServiceServer interface {
 	UpdateValueInContainer(context.Context, *UpdateContainerRequest) (*UpdateValueResponse, error)
 	// --------------------------------------------------------------------------
 	// Range Reads
-	// Supported targets: VECTOR, LIST, ORDERED_MAP, ORDERED_SET
+	// Supported targets: VECTOR, LIST, QUEUE, ORDERED_MAP, ORDERED_SET
 	// --------------------------------------------------------------------------
 	GetElementsInRange(*KeyPositionRequest, grpc.ServerStreamingServer[BatchValueResponse]) error
 	GetAndDeleteElementsInRange(*KeyPositionRequest, grpc.ServerStreamingServer[BatchValueResponse]) error
