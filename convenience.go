@@ -279,10 +279,10 @@ func (c *Client) GetAndDeleteQueueElementsInRange(ctx context.Context, key []byt
 }
 
 // PopQueueHead atomically pops up to count oldest elements in FIFO order,
-// returning fewer when the queue holds less. count == 0 yields an empty slice.
+// returning fewer when the queue holds less.
 func (c *Client) PopQueueHead(ctx context.Context, key []byte, count uint64, o Options) ([]Variant, error) {
 	if count == 0 {
-		return []Variant{}, nil
+		return nil, status.Error(codes.InvalidArgument, "count must be positive")
 	}
 	if count == 1 {
 		// A range end of 0 means "through the tail" in collect(); a single pop is exact.
